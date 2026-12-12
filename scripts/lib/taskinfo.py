@@ -9,7 +9,7 @@ import re
 import sys
 
 ALLOWED_OVERRIDES = {
-    "GEN_MODEL", "GEN_TIMEOUT",
+    "GEN_MODEL", "GEN_AGENT", "GEN_TIMEOUT",
     "VERIFY_MODEL", "VERIFY_EFFORT", "VERIFY_TIMEOUT",
     "MAX_ROUNDS",
 }

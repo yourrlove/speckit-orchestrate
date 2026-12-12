@@ -15,6 +15,7 @@
 #
 # Env (defaults in orchestrate-config.env):
 #   GEN_MODEL    model[#variant] for opencode
+#   GEN_AGENT    opencode agent (default build); it must be allowed to edit files
 #   GEN_TIMEOUT  seconds per round
 #   BASE         (default HEAD) ref to branch from, used on round 1 only
 #
@@ -33,6 +34,8 @@ BRANCH="agent/$ID"
 [[ -f "$RUN/task.md" ]] || { echo "missing $RUN/task.md" >&2; exit 1; }
 apply_overrides "$RUN/task.md"
 MODEL="$GEN_MODEL"
+# always pass --agent: a project default_agent may deny edits, which --auto cannot override
+AGENT="${GEN_AGENT:-build}"   # configs from older installs have no gen_agent
 git -C "$ROOT" rev-parse --verify -q HEAD >/dev/null \
   || { echo "repo has no commits; worktrees need a base commit" >&2; exit 1; }
 
@@ -71,7 +74,7 @@ PROMPT_FILE="$RUN/prompt-$ROUND.md"
 OUT="$RUN/gen-$ROUND.jsonl"
 set +e
 ( cd "$WT" && timeout "$GEN_TIMEOUT" opencode run --archived --auto \
-    -m "$MODEL" --session "$SESSION" --title "gen $ID r$ROUND" --format json \
+    --agent "$AGENT" -m "$MODEL" --session "$SESSION" --title "gen $ID r$ROUND" --format json \
     "$(cat "$PROMPT_FILE")" ) > "$OUT" 2> "$RUN/gen-$ROUND.stderr"
 RC=$?
 set -e

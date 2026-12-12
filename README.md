@@ -71,7 +71,7 @@ In your project:
 specify integration use claude
 
 # 2. Install a tagged release
-specify extension add --from https://github.com/yourrlove/speckit-orchestrate/archive/refs/tags/v0.1.2.zip
+specify extension add --from https://github.com/yourrlove/speckit-orchestrate/archive/refs/tags/v0.1.3.zip
 
 # 3. Optional: make the `speckit` workflow use the pipeline for its implement step
 specify workflow overlay add .specify/extensions/orchestrate/workflows/speckit-orchestrate-overlay.yml
@@ -152,6 +152,7 @@ Installing creates `.specify/extensions/orchestrate/orchestrate-config.yml`:
 | Key | Default | Meaning |
 |---|---|---|
 | `gen_model` | `opencode-go/deepseek-v4.1-flash#high` | OpenCode model; `#variant` sets reasoning effort |
+| `gen_agent` | `build` | OpenCode agent the generator runs as; it must be allowed to edit files |
 | `gen_timeout` | `1800` | seconds per generator round |
 | `verify_model` | `claude-sonnet-5-5` | verifier model, every round |
 | `verify_effort` | `medium` | verifier effort |
