@@ -31,7 +31,7 @@ Pipeline scripts live in `.specify/extensions/orchestrate/scripts/` (call it `$S
 
 | Script | What it does |
 |---|---|
-| `$S/run.py <feature> [--prepare]` | runs all tasks by dependency, merges passing ones into `integ/<feature>`, ticks tasks.md |
+| `python3 $S/run.py <feature> [--prepare]` | runs all tasks by dependency, merges passing ones into `integ/<feature>`, ticks tasks.md |
 | `$S/loop.sh <id>` | one task: generate ⇄ verify up to MAX_ROUNDS (run.py calls it) |
 | `$S/review.sh <feature>` | final review of the integration branch |
 | `$S/status.sh [feature]` | status table |
@@ -94,7 +94,7 @@ Runtime data: briefs `.agents/runs/<id>/task.md`, manifest `.agents/features/<fe
 6. **Get approval.** Show the user a table (id, title, covers, depends, scope) and the
    dependency waves, and wait for approval before running anything.
 
-7. **Prepare the integration branch.** Run `$S/run.py <feature> --prepare`; it prints the
+7. **Prepare the integration branch.** Run `python3 $S/run.py <feature> --prepare`; it prints the
    integration worktree path. If the project needs setup no brief should own — ignore
    files for the stack in plan.md (.gitignore, .dockerignore, …: append missing critical
    patterns only, never remove), or a test runner config every brief relies on — make
@@ -102,7 +102,7 @@ Runtime data: briefs `.agents/runs/<id>/task.md`, manifest `.agents/features/<fe
    `git -C <worktree> -c user.name=orchestrator -c user.email=orchestrator@agents.local commit -am "setup: <what>"`
    (use `git add` first for new files). Every brief then branches from that commit.
 
-8. **Run.** Run `$S/run.py <feature>` in the background and wait for it to finish; do
+8. **Run.** Run `python3 $S/run.py <feature>` in the background and wait for it to finish; do
    not poll in a loop. Exit 0 = every brief merged, 3 = some blocked. Then run
    `$S/status.sh <feature>`.
 
@@ -118,7 +118,7 @@ Runtime data: briefs `.agents/runs/<id>/task.md`, manifest `.agents/features/<fe
    | `integration_failed` | brief breaks the feature test once others are merged | read `.agents/runs/<id>/integ.log`, tighten the brief, `reset.sh <id>` |
    | `error` | provider or CLI failure | read the `*.stderr` logs; `reset.sh` and retry, or wait |
 
-   Never edit a verdict to force a pass. Then run `run.py <feature>` again; merged briefs
+   Never edit a verdict to force a pass. Then run `python3 $S/run.py <feature>` again; merged briefs
    are skipped. If a brief is blocked twice for the same reason, stop and ask the user.
 
 10. **Final review.** When every brief is merged, run `$S/review.sh <feature>`. On `fix`,

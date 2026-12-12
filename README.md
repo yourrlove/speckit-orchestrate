@@ -71,7 +71,7 @@ In your project:
 specify integration use claude
 
 # 2. Install a tagged release
-specify extension add --from https://github.com/yourrlove/speckit-orchestrate/archive/refs/tags/v0.1.1.zip
+specify extension add --from https://github.com/yourrlove/speckit-orchestrate/archive/refs/tags/v0.1.2.zip
 
 # 3. Optional: make the `speckit` workflow use the pipeline for its implement step
 specify workflow overlay add .specify/extensions/orchestrate/workflows/speckit-orchestrate-overlay.yml
@@ -139,7 +139,7 @@ Located in `.specify/extensions/orchestrate/scripts/` and run from the repositor
 
 | Command | Purpose |
 |---|---|
-| `run.py <feature> [--prepare]` | run all briefs by dependency and merge passing ones (`--prepare` only creates the integration branch) |
+| `python3 run.py <feature> [--prepare]` | run all briefs by dependency and merge passing ones (`--prepare` only creates the integration branch) |
 | `status.sh [feature]` | status table of all briefs |
 | `reset.sh <task-id>` | rerun one brief from round 1 (old artifacts move to `history/`) |
 | `review.sh <feature>` | final review of `integ/<feature>` |
@@ -165,7 +165,7 @@ Precedence, highest first:
 
 1. A brief's `## Overrides` section (`GEN_*`, `VERIFY_*`, `MAX_ROUNDS`), e.g.
    `VERIFY_EFFORT=high` for risky tasks.
-2. Environment variables (`GEN_MODEL=... run.py <feature>`).
+2. Environment variables (`GEN_MODEL=... python3 .specify/extensions/orchestrate/scripts/run.py <feature>`).
 3. `orchestrate-config.yml`.
 
 The orchestrator itself runs in your Claude Code session, so pick its model there
@@ -211,7 +211,7 @@ Runtime files:
 | `integration_failed` | brief breaks the feature test once others are merged | read `.agents/runs/<id>/integ.log`, tighten the brief, `reset.sh <id>` |
 | `error` | provider or CLI failure | read the `*.stderr` logs, then `reset.sh` and rerun |
 
-Then rerun `run.py <feature>`; merged briefs are skipped. The orchestrator command
+Then rerun `python3 .specify/extensions/orchestrate/scripts/run.py <feature>`; merged briefs are skipped. The orchestrator command
 handles these cases itself and asks you when a brief is blocked twice for the same
 reason.
 
