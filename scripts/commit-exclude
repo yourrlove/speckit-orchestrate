@@ -1,0 +1,13 @@
+# Build/test artifacts never committed by the generator (gitignore syntax).
+# Applied on top of the repo's .gitignore when generate.sh stages a round.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+node_modules/
+.coverage
+coverage/
+*.log
+.DS_Store
+lua_modules/
+.luarocks/
+luacov.*.out

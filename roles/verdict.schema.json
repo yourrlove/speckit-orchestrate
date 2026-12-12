@@ -1,0 +1,48 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verdict", "tests", "criteria", "blocking", "nonblocking", "task_problem", "summary"],
+  "properties": {
+    "verdict": { "enum": ["pass", "fail"] },
+    "tests": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["command", "exit_code", "excerpt"],
+      "properties": {
+        "command": { "type": "string" },
+        "exit_code": { "type": "integer" },
+        "excerpt": { "type": "string", "description": "relevant tail of the output, max ~40 lines" }
+      }
+    },
+    "criteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "met", "evidence"],
+        "properties": {
+          "id": { "type": "string", "description": "e.g. AC1" },
+          "met": { "type": "boolean" },
+          "evidence": { "type": "string" }
+        }
+      }
+    },
+    "blocking": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "line", "issue", "fix_hint"],
+        "properties": {
+          "file": { "type": "string" },
+          "line": { "type": ["integer", "null"] },
+          "issue": { "type": "string" },
+          "fix_hint": { "type": "string" }
+        }
+      }
+    },
+    "nonblocking": { "type": "array", "items": { "type": "string" } },
+    "task_problem": { "type": ["string", "null"], "description": "set only if the task brief itself is contradictory or untestable" },
+    "summary": { "type": "string", "description": "one or two sentences" }
+  }
+}

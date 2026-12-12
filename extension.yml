@@ -1,0 +1,48 @@
+schema_version: "1.0"
+
+extension:
+  id: orchestrate
+  name: "Generator/Verifier Orchestration"
+  version: "0.1.0"
+  description: "Implement tasks.md through parallel OpenCode generators checked by Claude verifiers, merged into an integration branch and closed by a final review"
+  author: hatex-QSC
+  license: MIT
+
+requires:
+  speckit_version: ">=1.5.0"
+  tools:
+    - name: git
+      required: true
+    - name: opencode
+      required: true
+    - name: claude
+      required: true
+    - name: jq
+      required: true
+    - name: python3
+      required: true
+
+provides:
+  commands:
+    - name: speckit.orchestrate.run
+      file: commands/speckit.orchestrate.run.md
+      description: "Split tasks.md into task briefs and run them through the generator/verifier pipeline (replaces implement)"
+
+  config:
+    - name: "orchestrate-config.yml"
+      template: "config-template.yml"
+      description: "Models, effort levels and loop limits for generator, verifier and final review"
+      required: false
+
+hooks:
+  after_tasks:
+    command: speckit.orchestrate.run
+    optional: true
+    prompt: "Run these tasks through the generator/verifier pipeline?"
+    description: "Orchestrate implementation with OpenCode generators and Claude verifiers"
+
+tags:
+  - "implementation"
+  - "multi-agent"
+  - "verification"
+  - "workflow"

@@ -1,0 +1,13 @@
+# Workflow overlay: the bundled "speckit" workflow (specify → plan → tasks → implement)
+# runs the generator/verifier pipeline instead of speckit.implement.
+#   specify workflow overlay add .specify/extensions/orchestrate/workflows/speckit-orchestrate-overlay.yml
+id: orchestrate-implement
+extends: speckit
+edits:
+  - replace: implement
+    step:
+      id: implement
+      command: speckit.orchestrate.run
+      integration: claude
+      input:
+        args: "{{ inputs.spec }}"

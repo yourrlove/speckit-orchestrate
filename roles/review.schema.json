@@ -1,0 +1,35 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verdict", "tests", "findings", "summary"],
+  "properties": {
+    "verdict": { "enum": ["ship", "fix"] },
+    "tests": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["command", "exit_code", "excerpt"],
+      "properties": {
+        "command": { "type": "string" },
+        "exit_code": { "type": "integer" },
+        "excerpt": { "type": "string" }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["severity", "file", "line", "tasks", "issue", "suggested_task"],
+        "properties": {
+          "severity": { "enum": ["blocking", "minor"] },
+          "file": { "type": "string" },
+          "line": { "type": ["integer", "null"] },
+          "tasks": { "type": "array", "items": { "type": "string" }, "description": "task ids involved" },
+          "issue": { "type": "string" },
+          "suggested_task": { "type": ["string", "null"], "description": "follow-up brief; required for blocking" }
+        }
+      }
+    },
+    "summary": { "type": "string" }
+  }
+}

@@ -1,0 +1,23 @@
+# Orchestrate extension configuration.
+# Copied to .specify/extensions/orchestrate/orchestrate-config.yml on install and kept
+# across reinstalls. Flat `key: value` only. Each key maps to an upper-case environment
+# variable (gen_model -> GEN_MODEL); a variable already set in the environment wins.
+# Per task, gen_*, verify_* and max_rounds can be overridden in the brief's
+# "## Overrides" section (as GEN_MODEL=..., etc.).
+
+# Generator — OpenCode (model#variant sets reasoning effort)
+gen_model: "opencode-go/deepseek-v4.1-flash#high"
+gen_timeout: 1800          # seconds per round
+
+# Verifier — Claude, every round
+verify_model: "claude-sonnet-5-5"
+verify_effort: "medium"
+verify_timeout: 900        # seconds, also used for test commands
+
+# Final review — Claude, once per feature
+review_model: "claude-opus-5-5"
+review_effort: "medium"
+
+# Loop limits
+max_rounds: 3              # generate/verify rounds before escalating
+max_parallel: 3            # task loops running at once
