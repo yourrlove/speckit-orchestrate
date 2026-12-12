@@ -76,6 +76,7 @@ while (( R <= MAX_ROUNDS )); do
     0) ;;
     3) finish escalated "$R" "generator produced no changes (see gen-$R.md)" 3 ;;
     2) finish error "$R" "generator failed twice (see gen-$R.stderr)" 2 ;;
+    4) finish error "$R" "generator thread needs attention (see gen-$R.stderr)" 2 ;;
     *) finish error "$R" "generate.sh exit $GRC" 2 ;;
   esac
 

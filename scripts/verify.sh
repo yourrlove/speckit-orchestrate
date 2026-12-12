@@ -62,7 +62,7 @@ restore_worktree() {
   fi
   comm -13 <(echo "$SNAP_UNTRACKED") <(git -C "$WT" ls-files --others --exclude-standard | sort) \
     | while IFS= read -r f; do [[ -n "$f" ]] && rm -f -- "$WT/$f"; done
-  find "$WT" -mindepth 1 -type d -empty -not -path "$WT/.git*" -delete 2>/dev/null || true
+  find "$WT/" -mindepth 1 -type d -empty -not -path "$WT/.git*" -delete 2>/dev/null || true
   [[ -n "$note" && -f "$VERDICT" ]] && jq --arg n "$note" '.nonblocking += [$n]' "$VERDICT" > "$VERDICT.tmp" \
     && mv "$VERDICT.tmp" "$VERDICT"
   return 0

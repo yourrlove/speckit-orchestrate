@@ -6,6 +6,8 @@
 # "## Overrides" section (as GEN_MODEL=..., etc.).
 
 # Generator — OpenCode (model#variant sets reasoning effort)
+gen_backend: "opencode"    # opencode: run the CLI · t3: run as T3 Code threads (needs T3 Code;
+                           # workers get full access and gen_agent is not used)
 gen_model: "opencode-go/deepseek-v4.1-flash#high"
 gen_agent: "build"         # OpenCode agent; must be allowed to edit files (the project default may not be)
 gen_timeout: 1800          # seconds per round

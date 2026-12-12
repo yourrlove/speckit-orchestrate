@@ -71,7 +71,7 @@ In your project:
 specify integration use claude
 
 # 2. Install a tagged release
-specify extension add --from https://github.com/yourrlove/speckit-orchestrate/archive/refs/tags/v0.1.3.zip
+specify extension add --from https://github.com/yourrlove/speckit-orchestrate/archive/refs/tags/v0.2.0.zip
 
 # 3. Optional: make the `speckit` workflow use the pipeline for its implement step
 specify workflow overlay add .specify/extensions/orchestrate/workflows/speckit-orchestrate-overlay.yml
@@ -151,8 +151,9 @@ Installing creates `.specify/extensions/orchestrate/orchestrate-config.yml`:
 
 | Key | Default | Meaning |
 |---|---|---|
+| `gen_backend` | `opencode` | `opencode` runs the CLI; `t3` runs each generator as a [T3 Code](https://t3.codes) thread |
 | `gen_model` | `opencode-go/deepseek-v4.1-flash#high` | OpenCode model; `#variant` sets reasoning effort |
-| `gen_agent` | `build` | OpenCode agent the generator runs as; it must be allowed to edit files |
+| `gen_agent` | `build` | OpenCode agent the generator runs as; it must be allowed to edit files (`opencode` backend only) |
 | `gen_timeout` | `1800` | seconds per generator round |
 | `verify_model` | `claude-sonnet-5-5` | verifier model, every round |
 | `verify_effort` | `medium` | verifier effort |
@@ -168,6 +169,19 @@ Precedence, highest first:
    `VERIFY_EFFORT=high` for risky tasks.
 2. Environment variables (`GEN_MODEL=... python3 .specify/extensions/orchestrate/scripts/run.py <feature>`).
 3. `orchestrate-config.yml`.
+
+### T3 Code backend
+
+With `gen_backend: "t3"`, each brief's generator is a T3 Code thread you can open and watch.
+Scripts still run the loop; the verifier and reviewer are unchanged.
+
+- The repo must be a T3 Code project, and `t3` must be on `PATH`.
+- Workers run with full access: OpenCode `deny` rules from your project may not apply.
+- A worker can ask a question. The brief shows `needs_input` until the orchestrator
+  (running inside T3 Code) or you answer it.
+- The scripts cannot stop a thread. After a timeout, interrupt it before `reset.sh`.
+- Worktrees live under `~/.t3/worktrees/`, linked from `.agents/worktrees/<id>`.
+- Threads stay in the sidebar until you archive them.
 
 The orchestrator itself runs in your Claude Code session, so pick its model there
 (`/model`).

@@ -18,7 +18,17 @@ WT="$ROOT/.agents/worktrees/$ID"
 exec 9>"$RUN/lock"
 flock -n 9 || { echo "loop running for $ID" >&2; exit 1; }
 
-[[ -d "$WT" ]] && git -C "$ROOT" worktree remove --force "$WT"
+# a T3 worker that is still running would keep writing into the worktree
+if [[ -f "$RUN/t3.json" ]]; then
+  STATE="$("${T3_CMD:-t3}" thread show --json "$(jq -r .thread "$RUN/t3.json")" 2>/dev/null | jq -r .thread.status || true)"
+  [[ "$STATE" != running && "$STATE" != waiting && "$STATE" != starting ]] \
+    || { echo "thread $(jq -r .thread "$RUN/t3.json") is still $STATE; interrupt it in T3 Code first" >&2; exit 1; }
+fi
+
+# with the t3 backend $WT is a link to a worktree under ~/.t3/worktrees
+if [[ -d "$WT" ]]; then git -C "$ROOT" worktree remove --force "$(realpath "$WT")"; fi
+rm -f "$WT"
+git -C "$ROOT" worktree prune
 git -C "$ROOT" rev-parse --verify -q "agent/$ID" >/dev/null && git -C "$ROOT" branch -q -D "agent/$ID"
 
 HIST="$RUN/history/$(date -u +%Y%m%dT%H%M%SZ)"

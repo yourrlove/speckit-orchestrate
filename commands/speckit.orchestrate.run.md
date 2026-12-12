@@ -102,8 +102,10 @@ Runtime data: briefs `.agents/runs/<id>/task.md`, manifest `.agents/features/<fe
    `git -C <worktree> -c user.name=orchestrator -c user.email=orchestrator@agents.local commit -am "setup: <what>"`
    (use `git add` first for new files). Every brief then branches from that commit.
 
-8. **Run.** Run `python3 $S/run.py <feature>` in the background and wait for it to finish; do
-   not poll in a loop. Exit 0 = every brief merged, 3 = some blocked. Then run
+8. **Run.** If `gen_backend` is `t3`, first start a Monitor on
+   `mkdir -p .agents && touch .agents/events.log && tail -n0 -F .agents/events.log` and handle its
+   lines as described under "T3 backend". Run `python3 $S/run.py <feature>` in the background
+   and wait for it to finish; do not poll in a loop. Exit 0 = every brief merged, 3 = some blocked. Then run
    `$S/status.sh <feature>`.
 
 9. **Unblock.** For each brief not `merged`, read `.agents/runs/<id>/status`, the last
@@ -120,6 +122,19 @@ Runtime data: briefs `.agents/runs/<id>/task.md`, manifest `.agents/features/<fe
 
    Never edit a verdict to force a pass. Then run `python3 $S/run.py <feature>` again; merged briefs
    are skipped. If a brief is blocked twice for the same reason, stop and ask the user.
+
+### T3 backend (`gen_backend: t3`)
+
+Each brief's generator is a T3 Code thread titled `gen <id>`, visible in the app. It needs
+the repo to be a T3 Code project, and you need T3 Code's tools to handle these events:
+
+- `needs_input <id> <thread>`: the generator asked a question. Read it with
+  `t3_pending_request` (`list`, then `read`) and `respond` from the brief, spec and plan. If it
+  is a product or scope decision they do not settle, ask the user. The run continues by itself.
+  If the answer shows the brief was wrong, fix the brief so that a later rerun has it.
+- `attention <id> <thread>`: it timed out or T3 Code became unreachable; the worker may
+  still be running. Check it with `t3_thread_read`, stop it with `t3_thread_interrupt`, then
+  `reset.sh <id>`.
 
 10. **Final review.** When every brief is merged, run `$S/review.sh <feature>`. On `fix`,
     turn each blocking finding's `suggested_task` into a new brief (next id, `Covers: none`),

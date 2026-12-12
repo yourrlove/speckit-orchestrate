@@ -14,12 +14,15 @@
 #   one commit per round on agent/<id>   ("agent(<id>): round <r>")
 #
 # Env (defaults in orchestrate-config.env):
+#   GEN_BACKEND  opencode (default): run the OpenCode CLI here
+#                t3: run as a T3 Code thread, visible in the app (see lib/t3gen.py)
 #   GEN_MODEL    model[#variant] for opencode
 #   GEN_AGENT    opencode agent (default build); it must be allowed to edit files
 #   GEN_TIMEOUT  seconds per round
 #   BASE         (default HEAD) ref to branch from, used on round 1 only
 #
 # Exit: 0 ok · 1 usage/setup error · 2 opencode/provider error · 3 no changes produced
+#       4 (t3 only) the thread needs attention; do not retry
 set -euo pipefail
 
 ID="${1:?usage: generate.sh <task-id> <round>}"
@@ -36,13 +39,20 @@ apply_overrides "$RUN/task.md"
 MODEL="$GEN_MODEL"
 # always pass --agent: a project default_agent may deny edits, which --auto cannot override
 AGENT="${GEN_AGENT:-build}"   # configs from older installs have no gen_agent
+BACKEND="${GEN_BACKEND:-opencode}"
+export GEN_MODEL GEN_TIMEOUT
+[[ "$BACKEND" == opencode || "$BACKEND" == t3 ]] || { echo "bad gen_backend: $BACKEND" >&2; exit 1; }
 git -C "$ROOT" rev-parse --verify -q HEAD >/dev/null \
   || { echo "repo has no commits; worktrees need a base commit" >&2; exit 1; }
 
 # --- worktree -------------------------------------------------------------
-if [[ ! -d "$WT" ]]; then
+# with the t3 backend, T3 creates the worktree (t3gen.py links $WT to it)
+if [[ ! -d "$WT" && ! ( "$BACKEND" == t3 && -f "$RUN/t3.json" ) ]]; then
   BASE_SHA="$(git -C "$ROOT" rev-parse "${BASE:-HEAD}")"
   echo "$BASE_SHA" > "$RUN/base"
+fi
+if [[ "$BACKEND" == opencode && ! -d "$WT" ]]; then
+  BASE_SHA="$(cat "$RUN/base")"
   git -C "$ROOT" worktree add -q -b "$BRANCH" "$WT" "$BASE_SHA" 2>/dev/null \
     || git -C "$ROOT" worktree add -q "$WT" "$BRANCH"
 fi
@@ -71,6 +81,15 @@ PROMPT_FILE="$RUN/prompt-$ROUND.md"
 } > "$PROMPT_FILE"
 
 # --- run ------------------------------------------------------------------
+if [[ "$BACKEND" == t3 ]]; then
+  # a T3 thread can put questions to the orchestrator, unlike `opencode run`
+  printf '\nThis overrides the rule about questions: if the task is missing information you cannot work\nwithout, or contradicts itself, ask with your question tool. Otherwise do not ask.\n' >> "$PROMPT_FILE"
+  set +e
+  python3 "$LIB/t3gen.py" "$ID" "$ROUND" "$PROMPT_FILE" "$(cat "$RUN/base")" 2> >(tee "$RUN/gen-$ROUND.stderr" >&2)
+  RC=$?
+  set -e
+  [[ $RC -eq 0 ]] || exit $RC
+else
 OUT="$RUN/gen-$ROUND.jsonl"
 set +e
 ( cd "$WT" && timeout "$GEN_TIMEOUT" opencode run --archived --auto \
@@ -98,6 +117,7 @@ if [[ $RC -ne 0 ]] || grep -q '"type":"error"' "$OUT"; then
   grep -o '"message":"[^"]*"' "$OUT" | head -3 >&2 || true
   tail -5 "$RUN/gen-$ROUND.stderr" >&2 || true
   exit 2
+fi
 fi
 
 # --- commit round on the agent branch --------------------------------------
