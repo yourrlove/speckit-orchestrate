@@ -3,9 +3,10 @@ schema_version: "1.0"
 extension:
   id: orchestrate
   name: "Generator/Verifier Orchestration"
-  version: "0.1.0"
+  version: "0.1.1"
   description: "Implement tasks.md through parallel OpenCode generators checked by Claude verifiers, merged into an integration branch and closed by a final review"
-  author: hatex-QSC
+  author: yourrlove
+  repository: https://github.com/yourrlove/speckit-orchestrate
   license: MIT
 
 requires:
