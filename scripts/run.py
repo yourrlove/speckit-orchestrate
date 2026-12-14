@@ -23,8 +23,9 @@ When a loop passes, the task branch is merged (--no-ff) into integ/<feature> in 
 integration worktree .agents/worktrees/_integ-<feature>, then the feature test runs.
   merge conflict      -> merge aborted,  task state "merge_conflict"
   feature test fails  -> merge undone,   task state "integration_failed"
-  ok                  -> .agents/runs/<id>/merged holds the merge commit, and the
-                         brief's "## Covers" IDs are marked [X] in tasks_md
+  ok                  -> .agents/runs/<id>/merged holds the merge commit, the
+                         brief's "## Covers" IDs are marked [X] in tasks_md, and the
+                         task's worktree is removed (its agent/<id> branch stays)
 Dependents of a task that did not merge are not started.
 
 Resumable: merged tasks are skipped, other tasks resume their loop.
@@ -159,7 +160,27 @@ class Feature:
         self.set_state(t, "merged", f"merged into {self.branch} @ {sha[:7]}")
         self.log(f"{t}: merged @ {sha[:7]}, feature test ok")
         self.tick_tasks_md(t)
+        self.remove_worktree(t)
         return True
+
+    def remove_worktree(self, t):
+        """Remove a merged task's worktree unless it still holds uncommitted work."""
+        link = ROOT / ".agents" / "worktrees" / t
+        if link.exists():
+            # build and test artifacts (commit-exclude, gitignore) do not count as work
+            exclude = f"core.excludesFile={SCRIPTS / 'commit-exclude'}"
+            status = git("-c", exclude, "status", "--porcelain", cwd=link, check=False)
+            if status.returncode != 0 or status.stdout.strip():
+                self.log(f"{t}: worktree kept, it has uncommitted changes")
+                return
+            # with the t3 backend the link points at a worktree under ~/.t3/worktrees
+            r = git("worktree", "remove", "--force", str(link.resolve()), check=False)
+            if r.returncode != 0:
+                self.log(f"{t}: worktree kept: {r.stderr.strip()}")
+                return
+            self.log(f"{t}: worktree removed")
+        if link.is_symlink():
+            link.unlink()
 
     def tick_tasks_md(self, t):
         rel = self.manifest.get("tasks_md")
@@ -189,6 +210,8 @@ class Feature:
         for t in self.tasks:
             if self.state(t) == "merged" or self.state(t) in BLOCKED_STATES:
                 done.add(t)
+            if self.state(t) == "merged":
+                self.remove_worktree(t)  # merged earlier, e.g. by an older version
         self.log(f"start: {len(self.tasks)} tasks, {len(done)} already settled, cap {cap}")
         try:
             while True:

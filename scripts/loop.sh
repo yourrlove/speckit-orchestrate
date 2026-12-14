@@ -37,7 +37,9 @@ log() { printf '%s [%s] %s\n' "$(date -u +%FT%TZ)" "$ID" "$*" | tee -a "$LOG" >&
 status() {  # state round reason
   jq -n --arg s "$1" --argjson r "$2" --arg why "$3" --arg t "$(date -u +%FT%TZ)" \
     --arg v "$( [[ -f "$RUN/verdict-$2.json" ]] && jq -r .verdict "$RUN/verdict-$2.json" || echo "")" \
-    '{state:$s, round:$r, last_verdict:$v, reason:$why, updated:$t}' > "$RUN/status"
+    '{state:$s, round:$r, last_verdict:$v, reason:$why, updated:$t}' > "$RUN/status.tmp"
+  # rename is atomic: run.py reads this file while the loop is writing it
+  mv "$RUN/status.tmp" "$RUN/status"
 }
 finish() { status "$1" "$2" "$3"; log "→ $1 (round $2): $3"; exit "$4"; }
 
