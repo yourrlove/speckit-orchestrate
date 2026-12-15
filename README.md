@@ -46,6 +46,8 @@ Orchestrator (Claude)  ── tasks.md → task briefs + dependency graph
   `tasks.md`.
 - **Final review.** One Claude review of the whole integration branch; blocking findings
   become new briefs.
+- **Cleans up after itself.** A merged brief's worktree is removed; its branch and run
+  artifacts stay.
 - **Resumable.** Rerunning skips merged tasks; `reset.sh` restarts a single task.
 - **Nothing leaves your machine unasked.** The pipeline never pushes, opens pull
   requests, or merges into your base branch.

@@ -132,6 +132,14 @@ the repo to be a T3 Code project, and you need T3 Code's tools to handle these e
   `t3_pending_request` (`list`, then `read`) and `respond` from the brief, spec and plan. If it
   is a product or scope decision they do not settle, ask the user. The run continues by itself.
   If the answer shows the brief was wrong, fix the brief so that a later rerun has it.
+- `generated <id> <thread>`: the generator finished a round. Settle that thread right away
+  with `t3_thread_organize` (`action: "settle"`, `threadId`); the scripts cannot. A later
+  round sends to the same thread, which makes it active again, so settle it again on the next
+  `generated`.
+- Threads are yours to clean up: the scripts cannot. Once a brief is merged, or after you
+  reset it, make sure its `gen <id>` thread is settled. Before reporting, settle
+  any that are left (`t3_thread_list` with `titleContains: "gen <feature>"`). Leave the
+  threads of unmerged briefs open.
 - `attention <id> <thread>`: it timed out or T3 Code became unreachable; the worker may
   still be running. Check it with `t3_thread_read`, stop it with `t3_thread_interrupt`, then
   `reset.sh <id>`.
@@ -151,8 +159,10 @@ the repo to be a T3 Code project, and you need T3 Code's tools to handle these e
       `.agents/features/<feature>/review-*.raw.json`.
 
     The result is the branch `integ/<feature>`. **Merging it into the feature branch or
-    main is the user's decision** — offer it, never do it unasked. Remove worktrees
-    (`git worktree remove`) only after the user has what they need.
+    main is the user's decision** — offer it, never do it unasked. `run.py` already removes
+    each merged brief's worktree and keeps its branch. Remove the remaining worktrees,
+    including `_integ-<feature>` (`git worktree remove`), only after the user has what
+    they need.
 
 ## Rules
 

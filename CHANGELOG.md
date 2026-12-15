@@ -4,6 +4,26 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.1] - 2026-12-15
+
+### Changed
+- With the t3 backend, `t3gen.py` logs a `generated <id> <thread>` event when a generator
+  round finishes, and the orchestrator settles the thread then, not only after merge.
+
+## [0.3.0] - 2026-12-13
+
+### Changed
+- `run.py` removes a task's worktree once it is merged, including tasks merged by earlier
+  runs. The `agent/<id>` branch and the run artifacts stay, and a worktree with
+  uncommitted changes is kept.
+- With the t3 backend, the orchestrator settles a task's `gen <id>` thread after it is
+  merged or reset.
+
+### Fixed
+
+- `loop.sh` writes a task's `status` file atomically, so `run.py` can no longer read it
+  half-written and crash.
+
 ## [0.2.0] - 2026-12-12
 
 ### Added
