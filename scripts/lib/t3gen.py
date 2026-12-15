@@ -8,8 +8,9 @@ links .agents/worktrees/<id> to that worktree; later rounds send to the same thr
 .agents/runs/<id>/t3.json records what was sent, so a rerun of the same round waits
 for the thread instead of sending the prompt again.
 
-While the worker waits for an answer, the task state is "needs_input". That and a
-timeout are appended to .agents/events.log for the orchestrator to act on.
+While the worker waits for an answer, the task state is "needs_input". That, a timeout
+and each finished round ("generated") are appended to .agents/events.log for the
+orchestrator to act on.
 
 Exit: 0 ok · 1 setup error · 2 the run failed (safe to retry)
       4 thread may still be running (do not retry; interrupt it first)
@@ -175,3 +176,4 @@ run_id = result["thread"]["latestRunId"]
 (RUN / f"gen-{ROUND}.md").write_text("\n".join(
     m["text"] for m in result.get("messages", [])
     if m["role"] == "assistant" and m.get("runId") == run_id) + "\n")
+event("generated", state["thread"])
