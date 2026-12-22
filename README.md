@@ -57,7 +57,7 @@ Orchestrator (Claude)  ── tasks.md → task briefs + dependency graph
 | Requirement | Notes |
 |---|---|
 | [Spec Kit](https://github.com/github/spec-kit) `specify` CLI ≥ 1.5.0 | with the **Claude** integration active |
-| [Claude Code](https://claude.com/claude-code) CLI (`claude`) | orchestrator, verifier and final reviewer |
+| [Claude Code](https://claude.com/claude-code) CLI (`claude`), 2.1.354+ for the default models | orchestrator, verifier and final reviewer |
 | [OpenCode](https://opencode.ai) CLI (`opencode`) | generator; signed in to the provider used in `gen_model` |
 | `git`, `jq`, `python3` | `flock` (util-linux) is also used for task locks |
 | A git repository with at least one commit | the pipeline creates worktrees and branches |
@@ -73,7 +73,7 @@ In your project:
 specify integration use claude
 
 # 2. Install a tagged release
-specify extension add --from https://github.com/yourrlove/speckit-orchestrate/archive/refs/tags/v0.2.0.zip
+specify extension add --from https://github.com/yourrlove/speckit-orchestrate/archive/refs/tags/v0.3.2.zip
 
 # 3. Optional: make the `speckit` workflow use the pipeline for its implement step
 specify workflow overlay add .specify/extensions/orchestrate/workflows/speckit-orchestrate-overlay.yml
@@ -157,10 +157,10 @@ Installing creates `.specify/extensions/orchestrate/orchestrate-config.yml`:
 | `gen_model` | `opencode-go/deepseek-v4.1-flash#high` | OpenCode model; `#variant` sets reasoning effort |
 | `gen_agent` | `build` | OpenCode agent the generator runs as; it must be allowed to edit files (`opencode` backend only) |
 | `gen_timeout` | `1800` | seconds per generator round |
-| `verify_model` | `claude-sonnet-5-5` | verifier model, every round |
+| `verify_model` | `claude-sonnet-5-6` | verifier model, every round |
 | `verify_effort` | `medium` | verifier effort |
 | `verify_timeout` | `900` | seconds per verification, also for test commands |
-| `review_model` | `claude-opus-5-5` | final reviewer model |
+| `review_model` | `claude-opus-5-6` | final reviewer model |
 | `review_effort` | `medium` | final reviewer effort |
 | `max_rounds` | `3` | rounds before a brief escalates |
 | `max_parallel` | `3` | brief loops running at once |

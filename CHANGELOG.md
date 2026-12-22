@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.2] - 2026-12-22
+
+### Changed
+- Default `verify_model` is now `claude-sonnet-5-6` and default `review_model` is
+  `claude-opus-5-6`. Effort stays `medium`. Claude Code supports these models from 2.1.354.
+  An existing `orchestrate-config.yml` is kept on reinstall, so change the two keys there
+  to upgrade a project.
+
 ## [0.3.1] - 2026-12-15
 
 ### Changed
