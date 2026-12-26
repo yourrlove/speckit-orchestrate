@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/card.svg" alt="speckit-orchestrate — Open source · Spec Kit extension" width="100%">
+</p>
+
 # speckit-orchestrate
 
 [![Spec Kit](https://img.shields.io/badge/spec--kit-%E2%89%A51.5.0-blue)](https://github.com/github/spec-kit)
